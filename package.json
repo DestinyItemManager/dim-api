@@ -35,7 +35,7 @@
     "@eslint/js": "^10.0.1",
     "@rollup/plugin-babel": "^7.2.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
-    "@sentry/cli": "^3.8.2",
+    "@sentry/cli": "^4.8.0",
     "@types/connect-pg-simple": "^7.0.3",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
