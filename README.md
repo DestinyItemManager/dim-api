@@ -140,7 +140,7 @@ If you want to develop on `dim.gg` instead of `api.destinyitemmanager.com`, edit
 
 ### Running tests
 
-1. Run `pnpm test`. You'll need a Postgres server running on port 31744 that has been migrated to the latest schema for the tests to work.
+1. Run `pnpm test`. The tests start their own throwaway Postgres container (`dim-api-postgres`) and run migrations against it, so you need Docker running and nothing else listening on port 5432. Your development Postgres on port 31744 isn't used.
 
 # Production Deployment and Administration
 
