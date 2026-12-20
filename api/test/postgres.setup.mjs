@@ -1,7 +1,10 @@
 /* eslint-disable */
 import DBMigrate from 'db-migrate';
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import pg from 'pg';
+
+const DATABASE_CONFIG = './api/database.json';
 
 export default async function setupDatabase() {
   try {
@@ -34,7 +37,7 @@ export default async function setupDatabase() {
   await waitForPostgres();
 
   const dbmigrate = DBMigrate.getInstance(true, {
-    config: './api/database.json',
+    config: DATABASE_CONFIG,
     cmdOptions: {
       'migrations-dir': './api/migrations',
     },
@@ -53,15 +56,19 @@ export default async function setupDatabase() {
  * port proxy accepts and then resets the connection (ECONNRESET).
  */
 async function waitForPostgres(timeoutMs = 60_000) {
+  // Use the same connection details the migrations will use
+  const { host, port, user, password, database } = JSON.parse(
+    readFileSync(DATABASE_CONFIG, 'utf8'),
+  ).test;
   const deadline = Date.now() + timeoutMs;
   let lastError;
   while (Date.now() < deadline) {
     const client = new pg.Client({
-      host: 'localhost',
-      port: 5432,
-      user: 'postgres',
-      password: 'postgres',
-      database: 'travis_ci_test',
+      host,
+      port,
+      user,
+      password,
+      database,
       connectionTimeoutMillis: 2000,
     });
     // Swallow async socket errors so they don't crash the process
