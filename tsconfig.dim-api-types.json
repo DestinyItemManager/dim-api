@@ -1,12 +1,13 @@
 {
   "compilerOptions": {
+    "rootDir": "./api/shapes",
     "outDir": "./dim-api-types",
     "strict": true,
     "sourceMap": false,
     "strictNullChecks": true,
-    "module": "CommonJS",
-    "target": "es5",
-    "moduleResolution": "node",
+    "module": "ESNext",
+    "target": "ES2015",
+    "moduleResolution": "bundler",
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "forceConsistentCasingInFileNames": true,
