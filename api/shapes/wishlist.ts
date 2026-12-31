@@ -1,6 +1,10 @@
 /** 
  * Compatible superset of Little Light wishlist format for DIM.
  *
+ * Any Little Light wish list is a valid `WishList`, and Little Light can read
+ * the rolls in `data` from a `WishList`, ignoring anything it doesn't know
+ * about. `api/test/wishlist-types.ts` enforces this at compile time.
+ *
  * Note: This describes a future, theoretical wish list format that IS NOT IMPLEMENTED in DIM today.
  */
 
@@ -14,15 +18,18 @@ export interface WishList {
    * Indicates that this JSON file is in the format described by this schema. If
    * the format is changed in a non-backwards-compatible way this string will be
    * changed. It otherwise has no semantic meaning.
+   *
+   * This is optional because Little Light wish lists don't have it. If it's
+   * missing, treat the file as 'wishlist.v1'.
    */
-  format: 'wishlist.v1';
+  format?: 'wishlist.v1';
 
   /**
    * The name of the wish list itself, as a plain string. e.g. "Voltron".
    */
-  name: string;
+  name?: string;
   /** The description of the wish list itself, as a plain string. */
-  description: string;
+  description?: string;
 
   /** Information about the author(s) of this wish list. */
   authors?: Author[];
@@ -31,8 +38,8 @@ export interface WishList {
    * URLs of other wish lists that are transitively included into this wishlist.
    * This allows wish lists to be composed of other wish lists, which are then
    * fetched individually. A wish list may specify multiple includes, and no
-   * rolls of its own. Wish lists may be in this format, in Little Light's 
-   * format, or in the legacy DIM wish list format.
+   * rolls of its own (an empty `data`). Wish lists may be in this format, in
+   * Little Light's format, or in the legacy DIM wish list format.
    */
   include?: string[];
 
@@ -58,8 +65,10 @@ export interface WishList {
    * Per-item-hash rolls - each one specifies one or more rolls that are
    * specific to a particular DestinyInventoryItem. E.g. "These are the god
    * rolls for The Messenger"
+   *
+   * This is called `data` to match Little Light, which only reads these rolls.
    */
-  itemRolls?: ItemRoll[];
+  data: ItemRoll[];
   /**
    * Perk rolls match specific plug combinations, but without specifying an
    * item. E.g. "Outlaw + Kill Clip is always good"
@@ -73,18 +82,33 @@ export interface WishList {
    * "Adaptive Frame Scout Rifles with Surplus + Demolitionist are good"
    */
   categoryRolls?: CategoryRoll[];
+
+  /** Only here for compatibility with Little Light, which doesn't use it. */
+  versionRedirects?: { [key: string]: string };
 }
 
-/** These tags are meant to match the Little Light JSON wishlist tags. */
+/**
+ * DIM's tags. How good a roll is and what it's for are separate tags, unlike in
+ * Little Light. Any string is allowed, so Little Light's tags are still valid,
+ * but they should be normalized to these when loading a wish list (ignoring
+ * case):
+ * - GodPvE, God-PvE => Godroll + PvE
+ * - GodPvP, God-PvP => Godroll + PvP
+ * - MnK => Mouse
+ *
+ * PvE, PvP, Mouse, Controller, and Trash are the same in both. Little Light's
+ * Curated (or Bungie) has no equivalent, so it's kept as a user-defined tag.
+ * Little Light ignores any of our tags it doesn't recognize.
+ */
 type Tag =
   /** This roll is intended for use in PVE */
   | 'PvE'
   /** This roll is intended for use in PVP */
   | 'PvP'
   /** This roll is specifically good for mouse+keyboard users */
-  | 'MnK'
+  | 'Mouse'
   /** This roll is specifically good for controller users */
-  | 'Ctrl'
+  | 'Controller'
   /**
    * God Roll - "don't you dare throw this away" - not all guns need to have one
    * of these!
@@ -112,6 +136,9 @@ type Tag =
   | string;
 
 interface Roll {
+  /** A display name for this roll. */
+  name?: string;
+
   /**
    * An explanation about this roll. Usually contains a general explanation of
    * the good and bad parts of this weapon.
@@ -148,6 +175,10 @@ interface Roll {
    *
    * Implementers must ignore any invalid combination they can't match either 
    * because the hashes are invalid or the plug set does not include those plugs.
+   *
+   * Some existing Little Light wish lists do contain empty groups, or no plugs
+   * at all. Implementers should ignore empty groups, and skip any roll that has
+   * no plugs left, rather than matching every copy of the weapon.
    */
   plugs: ItemHash[][];
 
@@ -155,6 +186,8 @@ interface Roll {
    * Optionally, one or more masterwork stats can be chosen which must also be
    * present for this roll to match. This is more convenient than having to
    * specify 10 plug hashes per masterwork stat.
+   *
+   * Little Light ignores this, so it will match the roll on `plugs` alone.
    */
   masterworkStats?: StatHash[];
 
@@ -163,14 +196,22 @@ interface Roll {
    * the item, as a search filter, or to allow users to select which types of
    * tags they want to import from a wishlist.
    *
-   * All tags that are not ReservedTags should be treated as user-defined tags.
+   * Any tags not listed in `Tag` should be treated as user-defined tags.
    */
   tags?: Tag[];
+
+  /** Names of the authors of this roll, if different from the wish list's. */
+  authors?: string[];
+
+  /** The name of the wish list this roll originally came from. */
+  originalWishlist?: string;
 }
 
 interface ItemRoll extends Roll {
   /** Inventory item hash this roll applies to. */
   hash: ItemHash;
+  /** Little Light requires this for item rolls, but it may be empty. */
+  tags: Tag[];
 }
 
 interface CategoryRoll extends Roll {
