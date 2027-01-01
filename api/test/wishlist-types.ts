@@ -10,20 +10,20 @@ import { WishList } from '../shapes/wishlist.js';
 type Expect<T extends true> = T;
 type IsAssignable<From, To> = [From] extends [To] ? true : false;
 
-type LittleLightBuild = LittleLightWishList['data'][number];
+type LittleLightItemRoll = LittleLightWishList['data'][number];
 type DimItemRoll = WishList['data'][number];
-
-/** Little Light can read any DIM wish list. */
-export type DimIsReadableByLittleLight = Expect<IsAssignable<WishList, LittleLightWishList>>;
 
 /** Any Little Light wish list is a valid DIM wish list. */
 export type LittleLightIsValidDim = Expect<IsAssignable<LittleLightWishList, WishList>>;
 
 // Assignability doesn't notice missing optional properties, so check those by
-// name. Tags are intentionally different - see `Tag` for how they map.
+// name.
 
 export type HasAllWishListProperties = Expect<
   IsAssignable<keyof LittleLightWishList, keyof WishList>
 >;
 
-export type HasAllRollProperties = Expect<IsAssignable<keyof LittleLightBuild, keyof DimItemRoll>>;
+/** We use `include` instead of `originalWishlist`. */
+export type HasAllRollProperties = Expect<
+  IsAssignable<Exclude<keyof LittleLightItemRoll, 'originalWishlist'>, keyof DimItemRoll>
+>;

@@ -9,24 +9,19 @@
  * - https://github.com/LittleLightForDestiny/littlelight_wishlists
  */
 
+import type { ItemHash } from './wishlist.js';
+
 export interface LittleLightWishList {
   /** The name of the wish list itself. */
   name?: string;
   /** The description of the wish list itself. */
   description?: string;
   /** All the rolls in this wish list. An item may have multiple rolls. */
-  data: LittleLightWishListBuild[];
-  /**
-   * This is declared in Little Light's model, but its wishlist parser doesn't
-   * use it and none of their published wishlists include it.
-   */
-  versionRedirects?: { [key: string]: string };
+  data: LittleLightItemRoll[];
 }
 
 /** A single recommended (or anti-recommended) roll for a specific item. */
-export interface LittleLightWishListBuild {
-  /** A display name for this roll. */
-  name?: string;
+export interface LittleLightItemRoll {
   /** Notes about this roll. */
   description?: string;
   /** Inventory item hash this roll applies to. */
@@ -36,11 +31,9 @@ export interface LittleLightWishListBuild {
    * and every group must be matched (AND). Published wishlists occasionally
    * contain an empty list of plugs, or empty groups.
    */
-  plugs: number[][];
+  plugs: ItemHash[][];
   /** This is required, but may be empty. */
-  tags: LittleLightWishListTag[];
-  /** Names of the authors of this roll. */
-  authors?: string[];
+  tags: LittleLightTag[];
   /** The name of the wish list this roll originally came from. */
   originalWishlist?: string;
 }
@@ -51,7 +44,7 @@ export interface LittleLightWishListBuild {
  * "GodPVE" and "GodPvE"), so normalize case before comparing. Unrecognized tags
  * are ignored.
  */
-export type LittleLightWishListTag =
+export type LittleLightTag =
   /** God roll for PvE. "God-PvE" is also accepted. */
   | 'GodPvE'
   /** God roll for PvP. "God-PvP" is also accepted. */
