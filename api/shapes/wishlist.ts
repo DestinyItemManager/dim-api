@@ -1,5 +1,6 @@
 /**
- * Compatible superset of Little Light wishlist format for DIM.
+ * Wish list format for DIM. Little Light wish lists are converted to this when
+ * they're loaded - see littlelight-wishlist.ts.
  *
  * Note: This describes a future, theoretical wish list format that IS NOT IMPLEMENTED in DIM today.
  */
@@ -13,17 +14,16 @@ export interface WishList {
   /**
    * Indicates that this JSON file is in the format described by this schema. If
    * the format is changed in a non-backwards-compatible way this string will be
-   * changed. It otherwise has no semantic meaning. If it's missing, treat the
-   * file as 'wishlist.v1'.
+   * changed. It otherwise has no semantic meaning.
    */
-  format?: 'wishlist.v1';
+  format: 'wishlist.v1';
 
   /**
    * The name of the wish list itself, as a plain string. e.g. "Voltron".
    */
-  name?: string;
+  name: string;
   /** The description of the wish list itself, as a plain string. */
-  description?: string;
+  description: string;
 
   /** Information about the author(s) of this wish list. */
   authors?: Author[];
@@ -58,10 +58,9 @@ export interface WishList {
   /**
    * Per-item-hash rolls - each one specifies one or more rolls that are
    * specific to a particular DestinyInventoryItem. E.g. "These are the god
-   * rolls for The Messenger". This is called `data` to match Little Light's
-   * format.
+   * rolls for The Messenger"
    */
-  data: ItemRoll[];
+  itemRolls?: ItemRoll[];
   /**
    * Perk rolls match specific plug combinations, but without specifying an
    * item. E.g. "Outlaw + Kill Clip is always good"
@@ -77,15 +76,6 @@ export interface WishList {
   categoryRolls?: CategoryRoll[];
 }
 
-/**
- * DIM's tags. How good a roll is and what it's for are separate tags, unlike in
- * Little Light. Any string is allowed, so Little Light's tags are still valid,
- * but they should be normalized to these when loading a wish list (ignoring
- * case):
- * - GodPvE, God-PvE => Godroll + PvE
- * - GodPvP, God-PvP => Godroll + PvP
- * - MnK => Mouse
- */
 type Tag =
   /** This roll is intended for use in PVE */
   | 'PvE'

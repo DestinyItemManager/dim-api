@@ -43,6 +43,11 @@ export interface LittleLightItemRoll {
  * case-insensitively, and published wishlists vary in their casing (e.g. both
  * "GodPVE" and "GodPvE"), so normalize case before comparing. Unrecognized tags
  * are ignored.
+ *
+ * When converting to DIM's format, these map to different tags:
+ * - GodPvE, God-PvE => Godroll + PvE
+ * - GodPvP, God-PvP => Godroll + PvP
+ * - MnK => Mouse
  */
 export type LittleLightTag =
   /** God roll for PvE. "God-PvE" is also accepted. */
