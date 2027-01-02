@@ -1,6 +1,5 @@
 /**
- * Wish list format for DIM. Little Light wish lists are converted to this when
- * they're loaded - see littlelight-wishlist.ts.
+ * Wish list format for DIM.
  *
  * Note: This describes a future, theoretical wish list format that IS NOT IMPLEMENTED in DIM today.
  */
